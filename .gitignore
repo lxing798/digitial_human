@@ -43,9 +43,11 @@ uploads/
 outputs/
 videos/
 
+# EchoMimic V2 整个目录（不提交到 git，用户需要自己下载
+echomimic_v2/
+
 # 模型文件（大文件，不提交到git）
 local_models/
-echomimic_v2/pretrained_weights/
 *.pt
 *.pth
 *.bin
