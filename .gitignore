@@ -1,0 +1,81 @@
+# ==================== Python ====================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# ==================== Virtual Environment ====================
+venv/
+ENV/
+env/
+.venv/
+
+# ==================== Jupyter Notebook ====================
+.ipynb_checkpoints
+*.ipynb
+
+# ==================== IDE ====================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ==================== Project Specific ====================
+# 上传和输出文件
+uploads/
+outputs/
+videos/
+
+# 模型文件（大文件，不提交到git）
+local_models/
+echomimic_v2/pretrained_weights/
+*.pt
+*.pth
+*.bin
+*.safetensors
+
+# 临时文件
+*.tmp
+*.temp
+*.log
+
+# 音频和视频文件
+*.wav
+*.mp3
+*.mp4
+*.webm
+
+# 图片（示例图片除外）
+*.jpg
+*.jpeg
+*.png
+!1.png  # 保留示例图片
+
+# ==================== OS ====================
+.DS_Store
+Thumbs.db
+
+# ==================== Conda ====================
+*.conda
+*.tar.bz2
+
+# ==================== Hugging Face Cache ====================
+.cache/
+.huggingface/

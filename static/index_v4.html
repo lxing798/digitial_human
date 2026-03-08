@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数字人系统 v4.0 - 实时对话</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 24px;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.5);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px 35px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 0;
+        }
+        
+        .video-section {
+            background: #000;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .video-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #1a1a1a;
+            border-radius: 16px;
+            overflow: hidden;
+            min-height: 500px;
+        }
+        
+        .video-container video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            max-height: 600px;
+        }
+        
+        .video-placeholder {
+            color: #666;
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .video-placeholder .icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+        
+        .video-placeholder p {
+            font-size: 16px;
+            color: #888;
+        }
+        
+        .chat-section {
+            background: #f8f9fa;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            max-height: 800px;
+        }
+        
+        .controls {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .controls-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .controls-row:last-child {
+            margin-bottom: 0;
+        }
+        
+        .select-input {
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            background: white;
+            cursor: pointer;
+            flex: 1;
+        }
+        
+        .select-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            flex: 1;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #e9ecef;
+            color: #495057;
+        }
+        
+        .btn-secondary:hover {
+            background: #dee2e6;
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .text-input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .text-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex: 1;
+        }
+        
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        
+        .checkbox-group label {
+            font-size: 14px;
+            color: #495057;
+            cursor: pointer;
+        }
+        
+        .image-upload {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .image-upload label {
+            display: block;
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+        
+        .image-upload input[type="file"] {
+            width: 100%;
+        }
+        
+        .avatar-preview {
+            width: 120px;
+            height: 120px;
+            margin: 10px auto;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 3px solid #667eea;
+            display: none;
+        }
+        
+        .avatar-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .chat-area {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            flex: 1;
+            overflow-y: auto;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .message {
+            margin-bottom: 18px;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .message-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 6px;
+        }
+        
+        .message-content {
+            background: #f8f9fa;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 14px;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .message.user .message-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .message-video {
+            margin-top: 10px;
+        }
+        
+        .message-video video {
+            width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        
+        .audio-player {
+            width: 100%;
+            margin-top: 10px;
+            height: 40px;
+        }
+        
+        .status-indicator {
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 15px;
+            display: none;
+            font-size: 14px;
+        }
+        
+        .status-indicator.loading {
+            background: #e3f2fd;
+            color: #1976d2;
+            display: block;
+        }
+        
+        .status-indicator.error {
+            background: #ffebee;
+            color: #d32f2f;
+            display: block;
+        }
+        
+        .status-indicator.success {
+            background: #e8f5e9;
+            color: #388e3c;
+            display: block;
+        }
+        
+        @media (max-width: 1200px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+            
+            .chat-section {
+                max-height: 600px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 数字人系统 v4.0</h1>
+            <p>实时语音对话 · AI智能回复 · 数字人视频生成</p>
+        </div>
+        
+        <div class="content">
+            <!-- 视频展示区域 -->
+            <div class="video-section">
+                <div class="video-container" id="videoContainer">
+                    <div class="video-placeholder" id="videoPlaceholder">
+                        <div class="icon">🎬</div>
+                        <p>数字人视频区域</p>
+                        <p style="font-size: 13px; margin-top: 10px;">勾选"生成数字人视频"后发送消息即可看到数字人</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 对话和控制区域 -->
+            <div class="chat-section">
+                <!-- 状态提示 -->
+                <div class="status-indicator" id="statusIndicator"></div>
+                
+                <!-- 控制区域 -->
+                <div class="controls">
+                    <div class="controls-row">
+                        <select class="select-input" id="voiceSelect">
+                            <option value="xiaoxiao">晓晓 (女声)</option>
+                            <option value="yunxi">云希 (男声)</option>
+                            <option value="xiaoyi">小艺 (女声)</option>
+                            <option value="yunyang">云扬 (男声)</option>
+                        </select>
+                        
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="generateVideo" checked>
+                            <label for="generateVideo">生成数字人视频</label>
+                        </div>
+                        
+                        <button class="btn btn-secondary" id="clearBtn">🗑️</button>
+                    </div>
+                    
+                    <div class="controls-row">
+                        <input type="text" class="text-input" id="textInput" placeholder="输入文字，或者点击麦克风开始录音...">
+                        <button class="btn btn-danger" id="recordBtn">🎤</button>
+                        <button class="btn btn-primary" id="sendBtn">发送</button>
+                    </div>
+                    
+                    <div class="image-upload">
+                        <label>📷 上传数字人图片（推荐512x512像素）</label>
+                        <input type="file" id="imageUpload" accept="image/*">
+                        <div class="avatar-preview" id="avatarPreview">
+                            <img id="previewImage" src="" alt="数字人预览">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 对话历史 -->
+                <div class="chat-area" id="chatArea">
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let mediaRecorder = null;
+        let audioChunks = [];
+        let isRecording = false;
+        let isLoading = false;
+        let currentImageFile = null;
+        
+        const statusIndicator = document.getElementById('statusIndicator');
+        const voiceSelect = document.getElementById('voiceSelect');
+        const generateVideo = document.getElementById('generateVideo');
+        const textInput = document.getElementById('textInput');
+        const recordBtn = document.getElementById('recordBtn');
+        const sendBtn = document.getElementById('sendBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const chatArea = document.getElementById('chatArea');
+        const videoContainer = document.getElementById('videoContainer');
+        const videoPlaceholder = document.getElementById('videoPlaceholder');
+        const imageUpload = document.getElementById('imageUpload');
+        const avatarPreview = document.getElementById('avatarPreview');
+        const previewImage = document.getElementById('previewImage');
+        
+        // 初始化
+        window.addEventListener('load', () => {
+            addMessage('ai', '你好！我是数字人助手，点击麦克风开始实时对话吧！');
+        });
+        
+        // 图片上传预览
+        imageUpload.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                currentImageFile = file;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    previewImage.src = e.target.result;
+                    avatarPreview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+                showStatus('✅ 数字人图片已上传', 'success');
+            }
+        });
+        
+        // 录音功能
+        recordBtn.addEventListener('click', async () => {
+            if (!isRecording) {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    mediaRecorder = new MediaRecorder(stream);
+                    audioChunks = [];
+                    
+                    mediaRecorder.ondataavailable = (e) => {
+                        audioChunks.push(e.data);
+                    };
+                    
+                    mediaRecorder.onstop = async () => {
+                        const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                        await sendAudio(audioBlob);
+                        stream.getTracks().forEach(track => track.stop());
+                    };
+                    
+                    mediaRecorder.start();
+                    isRecording = true;
+                    recordBtn.textContent = '⏹️';
+                    showStatus('🎤 正在录音...', 'loading');
+                    
+                } catch (error) {
+                    showStatus('无法访问麦克风: ' + error.message, 'error');
+                }
+            } else {
+                mediaRecorder.stop();
+                isRecording = false;
+                recordBtn.textContent = '🎤';
+                showStatus('处理中...', 'loading');
+            }
+        });
+        
+        // 发送文字
+        sendBtn.addEventListener('click', () => {
+            if (textInput.value.trim()) {
+                sendText(textInput.value.trim());
+            }
+        });
+        
+        textInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && textInput.value.trim()) {
+                sendText(textInput.value.trim());
+            }
+        });
+        
+        // 清空对话
+        clearBtn.addEventListener('click', async () => {
+            try {
+                await fetch('/api/clear-history', { method: 'POST' });
+                chatArea.innerHTML = '';
+                videoContainer.innerHTML = '';
+                videoContainer.appendChild(videoPlaceholder);
+                videoPlaceholder.style.display = 'block';
+                addMessage('ai', '对话已清空，让我们重新开始吧！');
+            } catch (error) {
+                console.error('清空失败:', error);
+            }
+        });
+        
+        async function sendAudio(audioBlob) {
+            if (isLoading) return;
+            
+            isLoading = true;
+            setLoading(true);
+            
+            const formData = new FormData();
+            formData.append('audio', audioBlob, 'audio.webm');
+            formData.append('voice', voiceSelect.value);
+            formData.append('generate_video', generateVideo.checked);
+            if (currentImageFile) {
+                formData.append('image_file', currentImageFile);
+            }
+            
+            try {
+                const response = await fetch('/api/chat-full', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                handleResponse(data);
+                
+            } catch (error) {
+                showStatus('出错了: ' + error.message, 'error');
+            }
+            
+            isLoading = false;
+            setLoading(false);
+        }
+        
+        async function sendText(text) {
+            if (isLoading) return;
+            
+            isLoading = true;
+            setLoading(true);
+            
+            const formData = new FormData();
+            formData.append('text', text);
+            formData.append('voice', voiceSelect.value);
+            formData.append('generate_video', generateVideo.checked);
+            if (currentImageFile) {
+                formData.append('image_file', currentImageFile);
+            }
+            
+            try {
+                const response = await fetch('/api/chat-full', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                handleResponse(data);
+                textInput.value = '';
+                
+            } catch (error) {
+                showStatus('出错了: ' + error.message, 'error');
+            }
+            
+            isLoading = false;
+            setLoading(false);
+        }
+        
+        function handleResponse(data) {
+            if (data.success) {
+                addMessage('user', data.input_text);
+                addMessage('ai', data.ai_reply, data.audio_url, data.video_url);
+                
+                if (data.video_url) {
+                    showStatus('✅ 数字人视频生成成功！', 'success');
+                }
+            }
+        }
+        
+        function addMessage(type, content, audioUrl = null, videoUrl = null) {
+            const div = document.createElement('div');
+            div.className = `message ${type}`;
+            
+            const label = document.createElement('div');
+            label.className = 'message-label';
+            label.textContent = type === 'user' ? '👤 你' : '🤖 数字人';
+            
+            const text = document.createElement('div');
+            text.className = 'message-content';
+            text.textContent = content;
+            
+            div.appendChild(label);
+            div.appendChild(text);
+            
+            if (videoUrl && type === 'ai') {
+                const videoDiv = document.createElement('div');
+                videoDiv.className = 'message-video';
+                
+                const video = document.createElement('video');
+                video.controls = true;
+                video.src = videoUrl;
+                
+                video.onplay = () => {
+                    showStatus('🎬 数字人正在说话...', 'loading');
+                };
+                video.onended = () => {
+                    showStatus('', '');
+                };
+                
+                videoDiv.appendChild(video);
+                div.appendChild(videoDiv);
+                
+                videoContainer.innerHTML = '';
+                const videoClone = video.cloneNode(true);
+                videoClone.controls = true;
+                videoClone.autoplay = true;
+                videoContainer.appendChild(videoClone);
+                
+            } else if (audioUrl) {
+                const audio = document.createElement('audio');
+                audio.className = 'audio-player';
+                audio.controls = true;
+                audio.src = audioUrl;
+                audio.onplay = () => {
+                    showStatus('🎵 正在播放语音...', 'loading');
+                };
+                audio.onended = () => {
+                    showStatus('', '');
+                };
+                div.appendChild(audio);
+                
+                setTimeout(() => audio.play(), 100);
+            }
+            
+            chatArea.appendChild(div);
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+        
+        function setLoading(loading) {
+            sendBtn.disabled = loading;
+            recordBtn.disabled = loading;
+            
+            if (loading) {
+                showStatus('正在处理，请稍候...', 'loading');
+            } else {
+                showStatus('', '');
+            }
+        }
+        
+        function showStatus(message, type) {
+            statusIndicator.textContent = message;
+            statusIndicator.className = 'status-indicator ' + type;
+        }
+    </script>
+</body>
+</html>
